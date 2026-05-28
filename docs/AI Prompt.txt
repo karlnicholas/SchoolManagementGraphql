@@ -1,0 +1,35 @@
+Act as an expert Java software engineer specializing in reactive architectures. I need you to generate the complete code for a Spring Boot 3.x "School Management System" using Spring WebFlux, Spring Data R2DBC, and Spring for GraphQL.
+
+I will generate the base project using Spring Initializr with the following dependencies: WebFlux, Spring Data R2DBC, and Spring for GraphQL.
+
+Please generate the following components based on these strict architectural requirements:
+
+1. Domain Models
+Create the following entities using standard R2DBC annotations (@Table, @Id). All relational fields (1:N, N:M) must be marked as @Transient since Spring Data R2DBC does not support JPA-style ORM mapping. Use Lombok for boilerplate.
+
+School: id, name, and transient collections for courses, students, and instructors.
+
+Instructor: id, name, schoolId, and transient fields for school and courses.
+
+Course: id, name, schoolId, instructorId, and transient fields for school, instructor, and students.
+
+Student: id, name, schoolId, and transient fields for school and courses.
+
+StudentCourse: A join table entity containing studentId and courseId.
+
+2. GraphQL Schema (schema.graphqls)
+Define a complete schema matching the domain models above. Include root queries to fetch individual entities by ID (e.g., school(id: ID!)) and lists of all entities (e.g., schools: [School]!). Ensure all bidirectional relationships are mapped in the types.
+
+3. Reactive Repositories
+Generate ReactiveCrudRepository interfaces for each main entity. Critically, you must include custom finder methods (e.g., findAllBySchoolIdIn(Collection<Long> ids)) to support batch resolution for 1:N relationships.
+
+4. GraphQL Controller (Strict N+1 Protection)
+Generate a single GraphQlController. You must strictly adhere to the following rules:
+
+Root Queries: Implement @QueryMapping methods for all root queries defined in the schema using standard repository calls (returning Mono or Flux).
+
+N:1 Relationships (Many Children to One Parent): Implement @BatchMapping methods (e.g., resolving a School for a list of Courses) that extract foreign keys, fetch the parents via findAllById, and map them back to the children.
+
+1:N Relationships (One Parent to Many Children): Implement @BatchMapping methods (e.g., resolving Courses for a list of Schools) using the custom IN (...) repository methods and Reactor's collectMultimap to group children by their parent's ID.
+
+N:M Relationships (Many-to-Many): For resolving Students for a list of Courses (and vice versa), implement @BatchMapping methods that inject and utilize DatabaseClient. Write custom SQL JOIN queries with an IN (...) clause to fetch the relation, map the result set into Reactor Tuples, and group the results using collectMultimap.

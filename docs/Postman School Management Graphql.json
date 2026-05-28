@@ -1,0 +1,246 @@
+{
+  "info": {
+    "name": "School GraphQL API Tests",
+    "description": "Test suite for the School/Course/Instructor/Student GraphQL API, including relationship resolution.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Get All Schools (Tests N+1)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"No GraphQL errors\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.errors).to.be.undefined;",
+              "    pm.expect(jsonData.data.schools).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query GetAllSchools {\n  schools {\n    id\n    name\n    courses {\n      id\n      name\n    }\n    students {\n      id\n      name\n    }\n    instructors {\n      id\n      name\n    }\n  }\n}",
+            "variables": "{}"
+          }
+        },
+        "url": {
+          "raw": "{{graphql_url}}",
+          "host": [
+            "{{graphql_url}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Get School By ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"No GraphQL errors\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.errors).to.be.undefined;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query GetSchoolById($id: ID!) {\n  school(id: $id) {\n    id\n    name\n    courses {\n      id\n      name\n    }\n  }\n}",
+            "variables": "{\n  \"id\": \"1\"\n}"
+          }
+        },
+        "url": {
+          "raw": "{{graphql_url}}",
+          "host": [
+            "{{graphql_url}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Get All Courses (Tests N+1)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"No GraphQL errors\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.errors).to.be.undefined;",
+              "    pm.expect(jsonData.data.courses).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query GetAllCourses {\n  courses {\n    id\n    name\n    school {\n      id\n      name\n    }\n    instructor {\n      id\n      name\n    }\n    students {\n      id\n      name\n    }\n  }\n}",
+            "variables": "{}"
+          }
+        },
+        "url": {
+          "raw": "{{graphql_url}}",
+          "host": [
+            "{{graphql_url}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Get Course By ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"No GraphQL errors\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.errors).to.be.undefined;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query GetCourseById($id: ID!) {\n  course(id: $id) {\n    id\n    name\n    school {\n      name\n    }\n    instructor {\n      name\n    }\n    students {\n      id\n      name\n    }\n  }\n}",
+            "variables": "{\n  \"id\": \"1\"\n}"
+          }
+        },
+        "url": {
+          "raw": "{{graphql_url}}",
+          "host": [
+            "{{graphql_url}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Get Instructor By ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"No GraphQL errors\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.errors).to.be.undefined;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query GetInstructorById($id: ID!) {\n  instructor(id: $id) {\n    id\n    name\n    school {\n      id\n      name\n    }\n    courses {\n      id\n      name\n    }\n  }\n}",
+            "variables": "{\n  \"id\": \"1\"\n}"
+          }
+        },
+        "url": {
+          "raw": "{{graphql_url}}",
+          "host": [
+            "{{graphql_url}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Get Student By ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"No GraphQL errors\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.errors).to.be.undefined;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query GetStudentById($id: ID!) {\n  student(id: $id) {\n    id\n    name\n    school {\n      id\n      name\n    }\n    courses {\n      id\n      name\n      instructor {\n        name\n      }\n    }\n  }\n}",
+            "variables": "{\n  \"id\": \"1\"\n}"
+          }
+        },
+        "url": {
+          "raw": "{{graphql_url}}",
+          "host": [
+            "{{graphql_url}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "graphql_url",
+      "value": "http://localhost:8080/graphql",
+      "type": "string"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+type Query {
+    school(id: ID!): School
+    schools: [School]!
+
+    course(id: ID!): Course
+    courses: [Course]!
+
+    instructor(id: ID!): Instructor
+    instructors: [Instructor]!
+
+    student(id: ID!): Student
+    students: [Student]!
+}
+
+type School {
+    id: ID!
+    name: String
+    courses: [Course]!
+    students: [Student]!
+    instructors: [Instructor]!
+}
+
+type Instructor {
+    id: ID!
+    name: String
+    school: School
+    courses: [Course]!
+}
+
+type Course {
+    id: ID!
+    name: String
+    school: School
+    instructor: Instructor
+    students: [Student]!
+}
+
+type Student {
+    id: ID!
+    name: String
+    school: School
+    courses: [Course]!
+}
